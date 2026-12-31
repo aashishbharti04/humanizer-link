@@ -19,19 +19,44 @@
 <body>
 <main>
   <h1>Humanizer dashboard</h1>
-  <p>Opening the dashboard&hellip; If nothing happens, open it here:</p>
-  <p><a id="go" href="https://screensavers-plymouth-christopher-paths.trycloudflare.com">https://screensavers-plymouth-christopher-paths.trycloudflare.com</a></p>
-  <p class="small">Link updated 2026-12-31 10:32 UTC. The dashboard works only while its computer is on.</p>
+  <p id="msg">Opening the dashboard&hellip;</p>
+  <p class="small" id="more">If nothing happens, open it here: <a id="go" href="https://customers-survive-examining-exhibition.trycloudflare.com">https://customers-survive-examining-exhibition.trycloudflare.com</a></p>
+  <p class="small">Link updated 2026-12-31 10:51 UTC. The dashboard works only while its computer is on.</p>
 </main>
 <script>
 // GitHub Pages lets browsers keep this page for up to 10 minutes, so after a restart a kept copy can hold an old
 // link. link.txt is asked for fresh on every visit and always has the newest one; the link above is the fallback.
+// Before forwarding, the page asks the dashboard's /api/up: no answer means the computer is off, so it says so
+// and checks again every 30 seconds instead of sending people to Cloudflare's error page.
 (function () {
   var fallback = document.getElementById("go").href;
-  var go = function (u) { location.replace(/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(u) ? u : fallback); };
-  fetch("link.txt?v=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.text() : ""; })
-    .then(function (t) { go(t.trim()); }, function () { go(fallback); });
+  var valid = function (u) { return /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?\x24/.test(u); };
+  var msg = document.getElementById("msg");
+  var tries = 0;
+  function check() {
+    tries++;
+    fetch("link.txt?v=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; }, function () { return ""; })
+      .then(function (t) {
+        var u = valid(t.trim()) ? t.trim().replace(/\/\x24/, "") : fallback.replace(/\/\x24/, "");
+        document.getElementById("go").href = u;
+        document.getElementById("go").textContent = u;
+        var ctl = new AbortController();
+        var timer = setTimeout(function () { ctl.abort(); }, 10000);
+        return fetch(u + "/api/up?v=" + Date.now(), { cache: "no-store", signal: ctl.signal })
+          .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (j && j.ok) { location.replace(u); return; }
+            throw new Error("down");
+          });
+      })
+      .catch(function () {
+        msg.innerHTML = "<strong>The dashboard is offline right now</strong>: its computer is off or asleep. " +
+          "This page checks again every 30 seconds and opens it as soon as it is back.";
+        setTimeout(check, 30000);
+      });
+  }
+  check();
 })();
 </script>
 </body>
