@@ -21,7 +21,7 @@
   <h1>Humanizer dashboard</h1>
   <p id="msg">Opening the dashboard&hellip;</p>
   <p class="small" id="more">If nothing happens, open it here: <a id="go" href="https://customers-survive-examining-exhibition.trycloudflare.com">https://customers-survive-examining-exhibition.trycloudflare.com</a></p>
-  <p class="small">Link updated 2026-12-31 10:51 UTC. The dashboard works only while its computer is on.</p>
+  <p class="small">Link updated 2026-12-31 10:53 UTC. The dashboard works only while its computer is on.</p>
 </main>
 <script>
 // GitHub Pages lets browsers keep this page for up to 10 minutes, so after a restart a kept copy can hold an old
@@ -30,7 +30,7 @@
 // and checks again every 30 seconds instead of sending people to Cloudflare's error page.
 (function () {
   var fallback = document.getElementById("go").href;
-  var valid = function (u) { return /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?\x24/.test(u); };
+  var valid = function (u) { return /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(u); };
   var msg = document.getElementById("msg");
   var tries = 0;
   function check() {
@@ -38,7 +38,7 @@
     fetch("link.txt?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.text() : ""; }, function () { return ""; })
       .then(function (t) {
-        var u = valid(t.trim()) ? t.trim().replace(/\/\x24/, "") : fallback.replace(/\/\x24/, "");
+        var u = valid(t.trim()) ? t.trim().replace(/\/$/, "") : fallback.replace(/\/$/, "");
         document.getElementById("go").href = u;
         document.getElementById("go").textContent = u;
         var ctl = new AbortController();
