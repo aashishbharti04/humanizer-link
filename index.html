@@ -6,7 +6,6 @@
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta name="robots" content="noindex, nofollow">
 <title>Humanizer dashboard</title>
-<meta http-equiv="refresh" content="0; url=https://screensavers-plymouth-christopher-paths.trycloudflare.com">
 <style>
   :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --link: #1a5fb4; }
   @media (prefers-color-scheme: dark) { :root { --bg: #161616; --fg: #ececec; --muted: #9a9a95; --link: #8ab4f8; } }
@@ -22,8 +21,18 @@
   <h1>Humanizer dashboard</h1>
   <p>Opening the dashboard&hellip; If nothing happens, open it here:</p>
   <p><a id="go" href="https://screensavers-plymouth-christopher-paths.trycloudflare.com">https://screensavers-plymouth-christopher-paths.trycloudflare.com</a></p>
-  <p class="small">Link updated 2026-12-31 10:30 UTC. The dashboard works only while its computer is on.</p>
+  <p class="small">Link updated 2026-12-31 10:32 UTC. The dashboard works only while its computer is on.</p>
 </main>
-<script>location.replace(document.getElementById("go").href);</script>
+<script>
+// GitHub Pages lets browsers keep this page for up to 10 minutes, so after a restart a kept copy can hold an old
+// link. link.txt is asked for fresh on every visit and always has the newest one; the link above is the fallback.
+(function () {
+  var fallback = document.getElementById("go").href;
+  var go = function (u) { location.replace(/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(u) ? u : fallback); };
+  fetch("link.txt?v=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.text() : ""; })
+    .then(function (t) { go(t.trim()); }, function () { go(fallback); });
+})();
+</script>
 </body>
 </html>
